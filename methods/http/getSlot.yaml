@@ -33,5 +33,5 @@ examples:
       value: 1236
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "processed rejected/downgraded; slot read from Postgres, not bank state" }
+  cloudbreak: { status: partial, notes: "native processed with processed-accounts, otherwise rejected or downgraded; slot read from stored slot status, not bank state" }
   superbank: { status: partial, notes: "processed requires grpc-head-cache build + config; slot derived from ClickHouse" }

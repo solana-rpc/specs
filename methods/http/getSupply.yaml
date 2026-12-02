@@ -43,5 +43,5 @@ examples:
         value: { total: 5000000000, circulating: 4000000000, nonCirculating: 1000000000, nonCirculatingAccounts: [] }
 implementations:
   agave: { status: full }
-  cloudbreak: { status: none }
+  cloudbreak: { status: partial, notes: "conditional supply feature on the indexer and API; requires a full unfiltered, unpartitioned index; node-unhealthy until the non-circulating set is computed; conformance not yet rated" }
   superbank: { status: none }

@@ -55,5 +55,5 @@ examples:
           - { address: "48gpnn8nsmkvkgso7462Z1nFhUrprGQ71u1YLBPzizbY", amount: "9864", decimals: 2, uiAmount: 98.64, uiAmountString: "98.64" }
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "tracked-record or SQL path; processed rejected or downgraded; missing or excluded mint data uses Cloudbreak-specific errors" }
+  cloudbreak: { status: partial, notes: "conditional token-largest-accounts feature; tracked mints only, from a maintained record; untracked mints return -32010; processed rejected or downgraded" }
   superbank: { status: none }

@@ -51,5 +51,5 @@ examples:
         value: 1500000000
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "processed commitment rejected or downgraded; error if account owner not indexed" }
+  cloudbreak: { status: partial, notes: "native processed with processed-accounts, otherwise rejected or downgraded; returns 0 for an account whose owner is not indexed" }
   superbank: { status: none }

@@ -11,4 +11,4 @@ Returns up to `limit` slots with blocks, starting at `startSlot`. The result is 
 ## Implementation notes
 
 - [**Agave**](../../implementations/agave.md): reference implementation. See the pinned [request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L4260-L4269) and [processor](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L1543-L1620).
-- [**Superbank**](../../implementations/superbank.md): reads slot metadata from ClickHouse. It rejects `processed` unless the optional gRPC head cache is enabled, and does not accept `minContextSlot`.
+- [**Superbank**](../../implementations/superbank.md): reads slot metadata from ClickHouse. It rejects `processed` unless the optional gRPC head cache is enabled. Since [`42c7175`](https://github.com/solana-rpc/superbank/tree/42c71758a7bee6a9570d05d99fb91e14e785a650) it accepts `minContextSlot` and returns `MinContextSlotNotReached` (-32016) with `data.contextSlot` before reading the range. Agave skips this check at `confirmed` when it serves the range from long-term storage; Superbank always checks.

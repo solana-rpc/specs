@@ -95,5 +95,5 @@ examples:
               space: 42
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "sortResults ignored; token-program gPA restricted; minContextSlot only enforced with withContext:true" }
+  cloudbreak: { status: partial, notes: "sortResults ignored, output pubkey-ascending; token-program gPA restricted to owner, delegate or mint queries; minContextSlot enforced on every shape; native processed unsupported" }
   superbank: { status: none }

@@ -63,7 +63,8 @@ the config object are ignored by the reference implementation.
 - [**Agave**](../../implementations/agave.md): baseline implementation. See the pinned [request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L4279-L4291).
 - [**Superbank**](../../implementations/superbank.md):
   - Accepts only `encoding`, `commitment`, `maxSupportedTransactionVersion`,
-    plus a vendor `slot` hint that is **not** part of this spec; any other
+    `minContextSlot` (enforced with -32016 and `data.contextSlot`), plus a
+    vendor `slot` hint that is **not** part of this spec; any other
     config member is rejected with -32602, where Agave would ignore it.
   - Rejects the all-ones signature
     (`1111111111111111111111111111111111111111111111111111111111111111`) as an

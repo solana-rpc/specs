@@ -64,5 +64,5 @@ examples:
         value: null
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "processed rejected/downgraded; default encoding binary (base58)" }
+  cloudbreak: { status: partial, notes: "native processed with processed-accounts, otherwise rejected or downgraded; health-gated; excluded owners read as null on a filtered index" }
   superbank: { status: none }
