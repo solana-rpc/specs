@@ -49,5 +49,5 @@ examples:
         value: { amount: "9864", decimals: 2, uiAmount: 98.64, uiAmountString: "98.64" }
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "SPL Token and Token-2022 supported; processed rejected or downgraded; missing or excluded index data uses Cloudbreak-specific errors" }
+  cloudbreak: { status: partial, notes: "SPL Token and Token-2022 supported; native processed with processed-accounts; one invalid-account message differs; accounts outside the index scope return -32010" }
   superbank: { status: none }

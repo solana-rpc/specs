@@ -62,5 +62,5 @@ examples:
           - null
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "cap configurable via max-multiple-accounts (default 100); default encoding base64" }
+  cloudbreak: { status: partial, notes: "cap configurable via max-multiple-accounts (default 100); default encoding base64; native processed with processed-accounts; health-gated; excluded owners read as null on a filtered index" }
   superbank: { status: none }

@@ -54,5 +54,5 @@ examples:
         value: []
 implementations:
   agave: { status: full }
-  cloudbreak: { status: partial, notes: "SPL Token and Token-2022 supported; processed rejected or downgraded; minContextSlot accepted but not enforced; final ordering not guaranteed across paths" }
+  cloudbreak: { status: partial, notes: "SPL Token and Token-2022 supported; minContextSlot and pubkey-ascending order enforced; native processed is unsupported; mint-filter messages follow getTokenAccountsByOwner" }
   superbank: { status: none }
