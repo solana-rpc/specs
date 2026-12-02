@@ -43,4 +43,4 @@ examples:
 implementations:
   agave: { status: full }
   cloudbreak: { status: none }
-  superbank: { status: partial, notes: "processed requires grpc-head-cache; minContextSlot is unsupported; served from ClickHouse" }
+  superbank: { status: partial, notes: "minContextSlot is always checked, including confirmed ranges Agave serves from long-term storage without the check; processed requires grpc-head-cache; served from ClickHouse" }

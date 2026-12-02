@@ -104,4 +104,4 @@ examples:
             confirmationStatus: finalized
 implementations:
   agave: { status: full }
-  superbank: { status: partial, notes: "commitment and minContextSlot are not supported; historical lookup is ClickHouse-backed; default context is finalized unless grpc-head-cache is enabled; empty input is rejected; malformed signatures yield null entries instead of InvalidParams" }
+  superbank: { status: partial, notes: "commitment (default processed) and minContextSlot are supported; historical lookup is ClickHouse-backed; default context is finalized unless grpc-head-cache is enabled; empty input is rejected; malformed signatures yield null entries instead of InvalidParams" }

@@ -40,4 +40,4 @@ examples:
 implementations:
   agave: { status: full }
   cloudbreak: { status: none }
-  superbank: { status: partial, notes: "returns a hard-coded 432000-slot, no-warmup schedule; compatible with modern mainnet/devnet clusters but not clusters with a different schedule" }
+  superbank: { status: full, notes: "read from the configured GENESIS_PATH genesis; without it, falls back to the 432000-slot no-warmup schedule" }
