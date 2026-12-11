@@ -24,7 +24,7 @@ Each epoch-credit tuple is `[epoch, credits, previousCredits]`. A vote account i
 
 ## Errors
 
-A `votePubkey` that is not a valid base58 public key, or a configuration value of the wrong type or range, returns `InvalidParams` (-32602). A valid `votePubkey` that names no vote account is not an error.
+A `votePubkey` that is not a valid base58 public key, or a configuration value of the wrong type or range, returns `InvalidParams` (-32602). A valid `votePubkey` that names no vote account is not an error: the result has empty `current` and `delinquent` arrays.
 
 ## Implementation notes
 
