@@ -4,7 +4,7 @@ title: Opt in to base64 instruction data in getBlock and getTransaction
 authors: [sam0x17]
 status: draft
 created: 2026-12-14
-reference-implementations: []
+reference-implementations: [https://github.com/anza-xyz/agave/pull/17421]
 ---
 
 # Opt in to base64 instruction data in getBlock and getTransaction
@@ -66,9 +66,10 @@ assuming that a successful request guarantees a tuple.
 
 ## Reference implementation
 
-[Agave #17393](https://github.com/anza-xyz/agave/pull/17393) adds support
-for reading both forms. The server change is separate and needs a link
-before acceptance.
+[Agave #17421](https://github.com/anza-xyz/agave/pull/17421) implements
+the option for both methods. It builds on the Rust reader in
+[Agave #17393](https://github.com/anza-xyz/agave/pull/17393), which
+accepts both forms.
 
 ## Security considerations
 
