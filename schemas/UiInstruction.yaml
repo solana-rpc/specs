@@ -16,9 +16,7 @@ oneOf:
       accounts:
         type: array
         items: { $ref: '#/components/schemas/Pubkey' }
-      data:
-        type: string
-        description: Base58-encoded instruction data.
+      data: { $ref: '#/components/schemas/UiInstructionData' }
       stackHeight:
         oneOf:
           - $ref: '#/components/schemas/U32'

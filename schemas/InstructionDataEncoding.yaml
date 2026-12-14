@@ -1,0 +1,8 @@
+title: InstructionDataEncoding
+description: >-
+  Encoding of raw instruction data in JSON transactions and their inner
+  instructions. The default is a base58 string. Request base64 for a
+  tagged pair. Independent of the transaction's own encoding.
+type: string
+enum: [base58, base64]
+default: base58

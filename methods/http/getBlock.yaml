@@ -16,6 +16,7 @@ params:
           properties:
             commitment: { $ref: '#/components/schemas/CommitmentConfirmedFinalized' }
             encoding: { $ref: '#/components/schemas/TransactionEncoding' }
+            instructionDataEncoding: { $ref: '#/components/schemas/InstructionDataEncoding' }
             transactionDetails:
               type: string
               enum: [full, accounts, signatures, none]
@@ -94,7 +95,37 @@ examples:
             postBalance: 499999932500
             rewardType: Rent
             commission: null
+  - name: base64InstructionData
+    summary: Full JSON transactions with base64 instruction data.
+    params:
+      - name: slot
+        value: 430
+      - name: config
+        value: { instructionDataEncoding: base64, rewards: false }
+    result:
+      name: block
+      value:
+        blockhash: "3Eq21vXNB5s86c62bVuUfTeaMif1N2kUqRPBmGRJhyTA"
+        previousBlockhash: "mfcyqEXB3DnHXki6KjjmZck6YjmZLvpAByy2fj4nh6B"
+        parentSlot: 429
+        blockTime: null
+        blockHeight: 428
+        transactions:
+          - transaction:
+              signatures: ["5nn4nQXXHRNCLzq8x2wR9tTn3GfnLiGf2ZFsAxvZUAMzhPnwzUxqzL9zeVQ1EFiXPSCE9HuVKZHs4kHzmmr3JTx"]
+              message:
+                header: { numRequiredSignatures: 1, numReadonlySignedAccounts: 0, numReadonlyUnsignedAccounts: 1 }
+                accountKeys:
+                  - "6dmNQ5jwLeLk5REvio1JcMshcbvkYMwy26sJ8pbkvStu"
+                  - "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+                recentBlockhash: "mfcyqEXB3DnHXki6KjjmZck6YjmZLvpAByy2fj4nh6B"
+                instructions:
+                  - programIdIndex: 1
+                    accounts: []
+                    data: ["aGk=", base64]
+                    stackHeight: 1
+            meta: null
 implementations:
-  agave: { status: full }
+  agave: { status: partial, notes: "pinned revision ignores instructionDataEncoding" }
   cloudbreak: { status: none }
   superbank: { status: partial, notes: "strict unknown-config-field rejection; processed n/a; served from ClickHouse" }

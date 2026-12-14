@@ -10,9 +10,7 @@ properties:
     description: Indexes into the message account key list.
     type: array
     items: { $ref: '#/components/schemas/U8' }
-  data:
-    type: string
-    description: Base58-encoded instruction data.
+  data: { $ref: '#/components/schemas/UiInstructionData' }
   stackHeight:
     description: >-
       Invocation stack height; 1 for top-level instructions, higher for
