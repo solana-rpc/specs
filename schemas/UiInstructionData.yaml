@@ -1,0 +1,16 @@
+title: UiInstructionData
+description: Raw instruction bytes in a compiled or partially decoded instruction.
+oneOf:
+  - title: Base58
+    description: Base58 string returned by default.
+    type: string
+  - title: Base64
+    description: Standard padded base64 and its encoding tag.
+    type: array
+    minItems: 2
+    maxItems: 2
+    items:
+      - type: string
+        pattern: '^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$'
+      - type: string
+        enum: [base64]

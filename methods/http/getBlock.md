@@ -3,7 +3,7 @@
 Returns identity and transaction information about a confirmed block at
 `slot`. This is the primary block-history method: what it returns is not one
 fixed object but a family of shapes selected by `transactionDetails`,
-`rewards`, and `encoding`.
+`rewards`, `encoding` and `instructionDataEncoding`.
 
 ## Commitment
 
@@ -61,6 +61,24 @@ stake rewards were distributed over several blocks (SIMD-0118).
   transaction.
 - `binary` — the deprecated form: a bare base58 string rather than a tuple.
 
+## Instruction data encoding
+
+For `json` (the default) and `jsonParsed`, `instructionDataEncoding` controls
+`data` in each entry's `transaction.message.instructions` and
+`meta.innerInstructions[].instructions`. This applies to compiled and
+partially decoded instructions, including those read from long-term storage.
+
+- If the client omits the option or selects `"base58"`, the server MUST
+  return `data` as a bare base58 string.
+- For `"base64"`, the server MUST return `[data, "base64"]` with standard
+  padded base64. Empty instruction data becomes `["", "base64"]`.
+- The server MUST reject any other value with `InvalidParams` (-32602).
+
+Fully parsed instructions are unchanged. The server MUST ignore a valid
+option for `binary`, `base58` and `base64` transaction encodings, including
+their inner instructions. It also has no effect when `transactionDetails`
+is `accounts`, `signatures` or `none`.
+
 ## Absent blocks and skipped slots
 
 The reference implementation distinguishes several reasons a block cannot be
@@ -105,7 +123,7 @@ The reference implementation ignores unknown members of the config object.
 
 ## Implementation notes
 
-- [**Agave**](../../implementations/agave.md): baseline implementation. See the pinned [request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L4234-L4241).
+- [**Agave**](../../implementations/agave.md): the pinned revision ignores `instructionDataEncoding` and returns base58 strings. See the pinned [request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L4234-L4241).
 - [**Superbank**](../../implementations/superbank.md): serves the method from ClickHouse rather than a blockstore.
   - **Rejects unknown config fields** with -32602, where Agave ignores them.
     The accepted set is exactly `encoding`, `transactionDetails`, `rewards`,

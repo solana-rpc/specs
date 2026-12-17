@@ -16,6 +16,7 @@ params:
           properties:
             commitment: { $ref: '#/components/schemas/CommitmentConfirmedFinalized' }
             encoding: { $ref: '#/components/schemas/TransactionEncoding' }
+            instructionDataEncoding: { $ref: '#/components/schemas/InstructionDataEncoding' }
             maxSupportedTransactionVersion:
               description: >-
                 Highest transaction version the caller can decode. Omitting
@@ -100,7 +101,49 @@ examples:
     result:
       name: transaction
       value: null
+  - name: base64InstructionData
+    summary: A parsed memo and two partially decoded instructions with tagged data.
+    params:
+      - name: signature
+        value: "5nn4nQXXHRNCLzq8x2wR9tTn3GfnLiGf2ZFsAxvZUAMzhPnwzUxqzL9zeVQ1EFiXPSCE9HuVKZHs4kHzmmr3JTx"
+      - name: config
+        value: { encoding: jsonParsed, instructionDataEncoding: base64 }
+    result:
+      name: transaction
+      value:
+        slot: 431
+        blockTime: null
+        transaction:
+          signatures: ["5nn4nQXXHRNCLzq8x2wR9tTn3GfnLiGf2ZFsAxvZUAMzhPnwzUxqzL9zeVQ1EFiXPSCE9HuVKZHs4kHzmmr3JTx"]
+          message:
+            accountKeys:
+              - { pubkey: "6dmNQ5jwLeLk5REvio1JcMshcbvkYMwy26sJ8pbkvStu", writable: true, signer: true, source: transaction }
+              - { pubkey: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", writable: false, signer: false, source: transaction }
+              - { pubkey: "3Eq21vXNB5s86c62bVuUfTeaMif1N2kUqRPBmGRJhyTA", writable: false, signer: false, source: transaction }
+            recentBlockhash: "mfcyqEXB3DnHXki6KjjmZck6YjmZLvpAByy2fj4nh6B"
+            instructions:
+              - program: spl-memo
+                programId: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+                parsed: hi
+                stackHeight: 1
+              - programId: "3Eq21vXNB5s86c62bVuUfTeaMif1N2kUqRPBmGRJhyTA"
+                accounts: []
+                data: ["AQI=", base64]
+                stackHeight: 1
+        meta:
+          err: null
+          status: { Ok: null }
+          fee: 5000
+          preBalances: [10000, 1, 1]
+          postBalances: [5000, 1, 1]
+          innerInstructions:
+            - index: 1
+              instructions:
+                - programId: "3Eq21vXNB5s86c62bVuUfTeaMif1N2kUqRPBmGRJhyTA"
+                  accounts: []
+                  data: ["", base64]
+                  stackHeight: 2
 implementations:
-  agave: { status: full }
+  agave: { status: partial, notes: "pinned revision ignores instructionDataEncoding" }
   cloudbreak: { status: none }
   superbank: { status: partial, notes: "strict config-field rejection; extra non-standard slot param exists but is not part of this spec" }

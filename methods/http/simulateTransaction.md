@@ -14,6 +14,8 @@ The result is an `RpcResponse`. `value.err` is null on success or contains the t
 
 When blockhash replacement is requested, `replacementBlockhash` contains the hash used for simulation and its last valid block height. Requested accounts preserve request order and use null for an unavailable account or a simulation that failed before account state could be returned.
 
+Raw `data` in inner instructions remains a base58 string. The `encoding` option applies to the submitted transaction.
+
 ## Errors
 
 Invalid transaction encoding, malformed transaction bytes, invalid configuration, incompatible signature and blockhash options, or invalid requested account addresses return `InvalidParams` (-32602). Signature verification failure appears in `value.err`. A lagging node returns `MinContextSlotNotReached` (-32016).

@@ -80,7 +80,17 @@ result:
           innerInstructions:
             oneOf:
               - type: array
-                items: { $ref: '#/components/schemas/UiInnerInstructions' }
+                items:
+                  allOf:
+                    - $ref: '#/components/schemas/UiInnerInstructions'
+                    - type: object
+                      properties:
+                        instructions:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              data: { type: string }
               - type: 'null'
           replacementBlockhash:
             oneOf:
