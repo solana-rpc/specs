@@ -5,13 +5,18 @@ required: [votePubkey, nodePubkey, activatedStake, commission, epochVoteAccount,
 properties:
   votePubkey: { $ref: '#/components/schemas/Pubkey' }
   nodePubkey: { $ref: '#/components/schemas/Pubkey' }
-  activatedStake: { $ref: '#/components/schemas/U64' }
+  activatedStake:
+    description: Effective stake delegated to this vote account at the reference bank's epoch, in lamports. Reported whether or not the account is in the epoch's voting set.
+    allOf:
+      - $ref: '#/components/schemas/U64'
   commission: { $ref: '#/components/schemas/U8' }
   inflationRewardsCommissionBps:
     type: integer
     minimum: 0
     maximum: 65535
-  epochVoteAccount: { type: boolean }
+  epochVoteAccount:
+    type: boolean
+    description: Whether the account is in the voting set fixed for the reference bank's epoch.
   epochCredits:
     type: array
     items:
@@ -22,5 +27,11 @@ properties:
         - $ref: '#/components/schemas/U64'
         - $ref: '#/components/schemas/U64'
         - $ref: '#/components/schemas/U64'
-  lastVote: { $ref: '#/components/schemas/Slot' }
-  rootSlot: { $ref: '#/components/schemas/Slot' }
+  lastVote:
+    description: Most recent slot the vote state records a vote for; 0 when none.
+    allOf:
+      - $ref: '#/components/schemas/Slot'
+  rootSlot:
+    description: The vote state's root slot; 0 when none.
+    allOf:
+      - $ref: '#/components/schemas/Slot'
