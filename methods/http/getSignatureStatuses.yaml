@@ -4,7 +4,7 @@ summary: Returns the status of each supplied transaction lookup key.
 params:
   - name: signatures
     required: true
-    summary: Base58 lookup keys and v2 hex IDs, in result order.
+    summary: Base58 lookup keys and hex transaction IDs, in result order.
     schema:
       type: array
       maxItems: 256
@@ -110,7 +110,7 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
   - name: mixed-history
-    summary: A node indexes the legacy transaction by first signature and the v2 transaction by ID.
+    summary: One slot before ID lookup activation, a provider has no legacy ID index.
     params:
       - name: signatures
         value:
@@ -130,6 +130,36 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
           - null
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+  - name: at-activation
+    summary: At the activation slot, the same legacy transaction resolves by both keys.
+    params:
+      - name: signatures
+        value:
+          - "4uraXoDkaQhRLa1gy113n9hL7ci66LXE2sLnw7nBJiFRixHAw6gqwptcJLajs1ggN5yrSCN3afuuWtxQgrnKFFuN"
+          - "5b3abb191cdb9c25602761b4f3f4b9c021f8bfd6bb52167c87cb236ebe9e7233"
+          - "d5fbdabcd1c7d623af43ddc21cf404e3e3ea62459c2520de5448ae318e5dac9f"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 500001000 }
+        value:
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
           - slot: 500000001
             confirmations: null
             err: null

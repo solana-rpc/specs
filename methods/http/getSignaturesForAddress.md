@@ -26,12 +26,17 @@ page and pass it as `before` on the next call. A short page — fewer than
 not necessarily that the account has no older history: it may simply be beyond
 this node's retention.
 
-Both [cursors](../../schemas/TransactionLookupInput.yaml) accept a base58
-key or a v2 hex ID. For a given v2 transaction, either form selects the
-same position, including across storage backends. Each transaction appears
-once and its `signature` field always uses base58. A `before` or
-`until` key the node cannot find yields `FilterTransactionNotFound` (-32020),
-message `Transaction {signature} not found`. This makes cursors from a
+Both [cursors](../../schemas/TransactionLookupInput.yaml) accept the
+returned base58 key. They MUST also accept a hex ID for v2 at any slot
+and for legacy through v1 starting at the
+[activation slot](../../proposals/0067-transaction-lookup-keys.md#lookup-scope).
+Use the cursor transaction's slot, even when the page crosses that boundary.
+Both inputs select the same position across storage backends. Each
+transaction appears once and its `signature` field always uses base58.
+
+If the node cannot find a `before` or `until` key, it returns
+`FilterTransactionNotFound` (-32020) with the message
+`Transaction {signature} not found`. This makes cursors from a
 different node, or from a range this node has pruned, a hard error rather than
 an empty page.
 

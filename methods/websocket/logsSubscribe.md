@@ -8,7 +8,8 @@ The notification uses JSON-RPC 2.0 with `params.result` as the payload declared 
 
 The `params.result.value.signature` field carries the
 [transaction lookup key](../../schemas/TransactionLookupKey.yaml). Pass it unchanged to
-`getTransaction` or `getSignatureStatuses`.
+`getTransaction`, `getSignatureStatuses` or `signatureSubscribe`.
+ID lookup activation does not change the value of this field.
 
 ## Semantics
 

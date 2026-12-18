@@ -3,15 +3,15 @@
 Returns one status per lookup key in request order. A `null` entry means
 the node cannot find a status within the selected search scope.
 
-The pinned [Agave request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L3831-L3856), [processor](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L1686-L1787), and [configuration type](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc-client-types/src/config.rs#L12-L20) are the normative baseline for this method.
+The pinned [Agave request handler](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L3831-L3856), [processor](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc/src/rpc.rs#L1686-L1787), and [configuration type](https://github.com/anza-xyz/agave/blob/6dd9d38771e46103b9680357a855804165612602/rpc-client-types/src/config.rs#L12-L20) describe the behavior before ID lookup support.
 
 ## Semantics
 
 - `signatures` accepts up to 256 [identifiers](../../schemas/TransactionLookupInput.yaml).
   A request can mix first signatures through v1, padded v2 index keys and
-  v2 hex IDs. An empty array returns an empty result array.
+  hex transaction IDs. An empty array returns an empty result array.
 - The response has one entry per input, including duplicates. Supplying
-  both forms of a v2 identifier returns the same status in both positions.
+  two supported keys for one transaction returns its status in both positions.
   A malformed identifier fails the whole request with `InvalidParams` (-32602).
 - A non-null entry reports the transaction's slot, execution result, and commitment state. `confirmations` is `null` when the status is finalized; otherwise it is the number of confirmations observed by the node.
 - `status` duplicates `err` in `Result` form: `{ "Ok": null }` on success or `{ "Err": <TransactionError> }` on failure.
@@ -21,14 +21,16 @@ The pinned [Agave request handler](https://github.com/anza-xyz/agave/blob/6dd9d3
 ## Historical search
 
 By default the method searches only the selected bank's recent-status
-cache. A v2 index key MUST resolve while the status is available there,
-including for durable nonce transactions.
+cache. The [lookup rules](../../proposals/0067-transaction-lookup-keys.md#lookup-scope)
+apply to this cache, including durable nonce transactions, and to
+finalized history. For legacy through v1 transactions that land at
+or after the activation slot, servers MUST find an available status
+by first signature and by ID. For v2, both forms of the ID work at
+any slot.
 
-Set `searchTransactionHistory: true` to also search finalized transaction
-history. For legacy, v0 and v1, only the first signature is guaranteed
-to find an available status, regardless of when the transaction landed.
-A node can return `null` for the corresponding ID even when historical
-search is enabled. Nodes without transaction history return
+Set `searchTransactionHistory: true` to also search finalized history.
+An ID lookup for a legacy through v1 transaction before activation may
+still return `null`. Nodes without transaction history return
 `TransactionHistoryNotAvailable` (-32011) for a historical search.
 
 ## Implementation notes

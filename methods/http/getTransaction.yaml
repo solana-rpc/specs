@@ -4,7 +4,7 @@ summary: Returns details for a confirmed transaction by lookup key.
 params:
   - name: signature
     required: true
-    summary: Base58 lookup key or hex transaction ID for v2.
+    summary: Base58 lookup key or hex transaction ID.
     schema: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false

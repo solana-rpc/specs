@@ -6,10 +6,11 @@ accepts the `signature` from `getSignaturesForAddress` unchanged.
 For v2, the padded base58 index key and the hex transaction ID
 return the same transaction with its original signatures.
 
-Use the first signature for legacy, v0 and v1 transactions, including
-those that land after v2 activation. Providers may also index these
-transactions by ID. A provider without that index can return `null`
-for the ID even when it can return the transaction by signature.
+For legacy, v0 and v1, the first signature works at every slot. Servers
+MUST also resolve the hex ID if the transaction landed at or after the
+[ID lookup activation slot](../../proposals/0067-transaction-lookup-keys.md#lookup-scope).
+For earlier transactions a provider may return `null` for the ID even
+when it can return the transaction by signature.
 
 The transaction body is `EncodedTransaction` in the form selected by
 `encoding`, and `meta` is the same `UiTransactionStatusMeta` as in `getBlock`.
