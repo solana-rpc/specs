@@ -1,0 +1,12 @@
+title: TransactionLookupInput
+description: >-
+  Use the base58 lookup key when the string decodes to exactly 64 bytes.
+  Otherwise accept a transaction ID as 64 lowercase hex characters.
+  Servers may also accept uppercase hex. Reject other inputs with
+  InvalidParams. For v2, the ID and padded key refer to the same transaction.
+  For legacy through v1, use the first signature at any slot. Servers must
+  also resolve the ID for transactions that land at or after the cluster's
+  ID lookup activation slot.
+anyOf:
+  - $ref: '#/components/schemas/TransactionLookupKey'
+  - $ref: '#/components/schemas/TransactionId'

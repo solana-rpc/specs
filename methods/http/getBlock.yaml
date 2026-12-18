@@ -74,6 +74,24 @@ examples:
         blockHeight: 428
         signatures:
           - "5nn4nQXXHRNCLzq8x2wR9tTn3GfnLiGf2ZFsAxvZUAMzhPnwzUxqzL9zeVQ1EFiXPSCE9HuVKZHs4kHzmmr3JTx"
+  - name: mixedVersions
+    summary: A legacy first signature followed by a v2 index key in block order.
+    params:
+      - name: slot
+        value: 500000001
+      - name: config
+        value: { transactionDetails: signatures, rewards: false, maxSupportedTransactionVersion: 2 }
+    result:
+      name: block
+      value:
+        blockhash: "3Eq21vXNB5s86c62bVuUfTeaMif1N2kUqRPBmGRJhyTA"
+        previousBlockhash: "mfcyqEXB3DnHXki6KjjmZck6YjmZLvpAByy2fj4nh6B"
+        parentSlot: 500000000
+        blockTime: null
+        blockHeight: 475000000
+        signatures:
+          - "4uraXoDkaQhRLa1gy113n9hL7ci66LXE2sLnw7nBJiFRixHAw6gqwptcJLajs1ggN5yrSCN3afuuWtxQgrnKFFuN"
+          - "5H8wPRzMihJgA75nrxRTgQrSXLYvRQF2uKCTAaF3rqSCLHyhULyskN3PQ2BRxzUdWYxvHv7TMdHBXvdBhGTjpDUz"
   - name: rewardsOnly
     summary: "`transactionDetails: none` keeps the rewards array and drops both transaction members."
     params:
@@ -126,6 +144,6 @@ examples:
                     stackHeight: 1
             meta: null
 implementations:
-  agave: { status: partial, notes: "pinned revision ignores instructionDataEncoding" }
+  agave: { status: partial, notes: "pinned revision covers transactions through v1 and ignores instructionDataEncoding" }
   cloudbreak: { status: none }
   superbank: { status: partial, notes: "strict unknown-config-field rejection; processed n/a; served from ClickHouse" }

@@ -1,0 +1,13 @@
+title: TransactionId
+description: >-
+  The 32-byte [transaction ID](https://github.com/solana-foundation/SRFCs/discussions/19)
+  in digest order as 64 lowercase hexadecimal characters without a prefix.
+  For all versions, compute unkeyed BLAKE3 over the ASCII bytes of
+  "solana-tx-message-v1" followed immediately by the exact serialized
+  message, including any version byte and excluding signatures.
+  The same message must keep the same ID across software releases.
+  Changing the hash or its inputs requires a separately versioned ID.
+  Servers must resolve IDs for v2 at any slot and for every transaction
+  version starting at the cluster's ID lookup activation slot.
+type: string
+pattern: '^[0-9a-f]{64}$'

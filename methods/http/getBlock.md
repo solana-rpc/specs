@@ -34,8 +34,12 @@ serialized and may be `null`). Beyond those:
   `postTokenBalances` and (unless suppressed) `rewards`, and **omits**
   `innerInstructions`, `logMessages`, `loadedAddresses`, `returnData`,
   `computeUnitsConsumed` and `costUnits`. `signatures` is absent.
-- **`signatures`** — `signatures` is a flat array of transaction signature
-  strings in block order. `transactions` is absent.
+- **`signatures`** returns one [lookup key](../../schemas/TransactionLookupKey.yaml)
+  per transaction in the top-level `signatures` array, in block order.
+  Use the first signature for legacy through v1 and the padded index
+  key for v2, even when all signers use Ed25519.
+  `transactions` is absent. The `signatures` arrays inside individual
+  transactions in `full` and `accounts` continue to carry signing data.
 - **`none`** — neither `transactions` nor `signatures` is present. Combined
   with `rewards: true` (the default) this is the cheapest way to read a
   block's rewards.

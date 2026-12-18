@@ -1,8 +1,8 @@
 name: getSignaturesForAddress
 status: standard
 summary: >-
-  Returns signatures for confirmed transactions that include the given
-  address in their accountKeys list, newest first.
+  Returns transaction lookup keys and status summaries for confirmed
+  transactions involving the address, newest first.
 params:
   - name: address
     required: true
@@ -20,28 +20,28 @@ params:
           type: integer
           minimum: 1
           maximum: 1000
-          description: Maximum signatures to return (default 1000).
+          description: Maximum entries to return (default 1000).
         before:
           description: >-
-            Start searching backwards from this signature, exclusive. If not
-            provided, search starts from the top of the highest max confirmed
-            block.
+            Return transactions older than the one identified by this key.
+            If omitted, start with the newest transaction at the requested
+            commitment.
           allOf:
-            - $ref: '#/components/schemas/Signature'
+            - $ref: '#/components/schemas/TransactionLookupInput'
         until:
-          description: Search until this signature, exclusive, if found before `limit` is reached.
+          description: Search until this lookup key, exclusive, if found before `limit` is reached.
           allOf:
-            - $ref: '#/components/schemas/Signature'
+            - $ref: '#/components/schemas/TransactionLookupInput'
 result:
   name: signatures
-  summary: Matching transaction signatures, ordered newest first.
+  summary: Matching transaction lookup keys, ordered newest first.
   schema:
     type: array
     items:
       type: object
       required: [signature, slot, err, memo, blockTime, confirmationStatus]
       properties:
-        signature: { $ref: '#/components/schemas/Signature' }
+        signature: { $ref: '#/components/schemas/TransactionLookupKey' }
         slot: { $ref: '#/components/schemas/Slot' }
         err:
           description: null when the transaction succeeded.
@@ -119,6 +119,6 @@ examples:
           blockTime: 1655374969
           confirmationStatus: finalized
 implementations:
-  agave: { status: full }
+  agave: { status: full, notes: "pinned revision covers transactions through v1" }
   cloudbreak: { status: none }
-  superbank: { status: full, notes: "default/max limit env-tunable (default 1000); vendor beforeSlot/untilSlot params not specced here" }
+  superbank: { status: full, notes: "Rating covers transactions through v1. Default and maximum limits are configurable. beforeSlot and untilSlot are vendor extensions." }

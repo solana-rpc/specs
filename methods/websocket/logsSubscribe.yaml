@@ -57,13 +57,13 @@ notification:
             type: object
             required: [signature, err, logs]
             properties:
-              signature: { $ref: '#/components/schemas/Signature' }
+              signature: { $ref: '#/components/schemas/TransactionLookupKey' }
               err:
                 oneOf:
                   - $ref: '#/components/schemas/TransactionError'
                   - type: 'null'
               logs: { type: array, items: { type: string } }
 implementations:
-  agave: { status: deprecated, notes: "Implements the full method contract. Agave WebSocket PubSub support is deprecated; use a dedicated WebSocket implementation." }
+  agave: { status: deprecated, notes: "The pinned revision covers transactions through v1. Agave WebSocket PubSub support is deprecated. Use a dedicated WebSocket implementation." }
   cloudbreak: { status: none }
   superbank: { status: none }

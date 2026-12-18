@@ -1,22 +1,21 @@
 # getSignaturesForAddress
 
-Returns signatures for confirmed transactions that include `address` in their
-`accountKeys` list — including addresses loaded from lookup tables — ordered
-**newest first**. This is the standard way to walk an account's transaction
-history; it returns signatures and status summaries only, so each entry
-normally needs a follow-up `getTransaction` call to see the transaction
-itself.
+Returns [transaction lookup keys](../../schemas/TransactionLookupKey.yaml) and status
+summaries for confirmed transactions that include `address` in their account
+keys, including addresses loaded from lookup tables, **newest first**.
+Use the returned `signature` value directly in `getTransaction` to fetch
+the transaction.
 
 ## Ordering and pagination
 
 Results are ordered by descending slot, and within a slot by descending
 position in the block. The cursor pair walks backwards in time:
 
-- `before` — start from the transaction *older* than this signature. The
-  signature itself is **excluded**. Omitted, the search starts from the newest
-  transaction the node can serve at the requested commitment.
-- `until` — stop when this signature is reached. It too is **excluded**, and
-  it is only honoured if reached before `limit` entries have been collected.
+- `before` selects transactions strictly older than the one identified by
+  this key. If omitted, the page starts with the newest transaction the
+  node can serve at the requested commitment.
+- `until` stops the search at the specified transaction and excludes it.
+  The search may hit `limit` first.
 - `limit` — at most this many entries; default and maximum 1000. Values of `0`
   or above 1000 are `InvalidParams` (-32602), message
   `Invalid limit; max 1000`.
@@ -27,9 +26,17 @@ page and pass it as `before` on the next call. A short page — fewer than
 not necessarily that the account has no older history: it may simply be beyond
 this node's retention.
 
-Both cursors must be signatures the node can locate. A `before` or `until`
-signature the node cannot find yields `FilterTransactionNotFound` (-32020),
-message `Transaction {signature} not found`. This makes cursors from a
+Both [cursors](../../schemas/TransactionLookupInput.yaml) accept the
+returned base58 key. They MUST also accept a hex ID for v2 at any slot
+and for legacy through v1 starting at the
+[activation slot](../../proposals/0067-transaction-lookup-keys.md#lookup-scope).
+Use the cursor transaction's slot, even when the page crosses that boundary.
+Both inputs select the same position across storage backends. Each
+transaction appears once and its `signature` field always uses base58.
+
+If the node cannot find a `before` or `until` key, it returns
+`FilterTransactionNotFound` (-32020) with the message
+`Transaction {signature} not found`. This makes cursors from a
 different node, or from a range this node has pruned, a hard error rather than
 an empty page.
 
@@ -48,7 +55,7 @@ confirmed` the bound is applied to the confirmed bank instead.
 
 Each entry carries:
 
-- `signature` — the transaction signature.
+- `signature` holds the first signature through v1 or the padded index key for v2.
 - `slot` — the slot that produced the transaction.
 - `err` — `null` on success, otherwise the `TransactionError`. A failed
   transaction still appears in the list; it was committed and paid a fee.

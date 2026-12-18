@@ -1,14 +1,14 @@
 name: getSignatureStatuses
 status: standard
-summary: Returns the status of each supplied transaction signature.
+summary: Returns the status of each supplied transaction lookup key.
 params:
   - name: signatures
     required: true
-    summary: Transaction signatures to look up, in result order.
+    summary: Base58 lookup keys and hex transaction IDs, in result order.
     schema:
       type: array
       maxItems: 256
-      items: { $ref: '#/components/schemas/Signature' }
+      items: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false
     summary: Configuration object.
@@ -22,7 +22,7 @@ params:
         minContextSlot: { $ref: '#/components/schemas/Slot' }
 result:
   name: signatureStatuses
-  summary: A status or null for every requested signature, in an RpcResponse envelope.
+  summary: A status or null for every requested key, in an RpcResponse envelope.
   schema:
     type: object
     required: [context, value]
@@ -61,7 +61,7 @@ result:
                         Err: { $ref: '#/components/schemas/TransactionError' }
                 confirmationStatus: { $ref: '#/components/schemas/ConfirmationStatus' }
             - type: 'null'
-              description: The node has no status for this signature at the requested search scope.
+              description: The node has no status for this key at the requested search scope.
 errors:
   - $ref: '#/components/errors/TransactionHistoryNotAvailable'
   - $ref: '#/components/errors/MinContextSlotNotReached'
@@ -85,6 +85,86 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
           - null
+  - name: v2-aliases
+    summary: Two identifiers for one v2 transaction produce two status entries.
+    params:
+      - name: signatures
+        value:
+          - "5314abcffb0059a5beabc20479e727f499fae5fcacbf3e428e4bd3942d39e0ab"
+          - "2fLmqHC645YwKSskTFE1JVq3v95foBr5sa1LfFhCjHSW6TxLbbRs4C1qPakxcRUQAPCbxLt96fgeatq3NaiQs9Yz"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 7000 }
+        value:
+          - slot: 6731
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - slot: 6731
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+  - name: mixed-history
+    summary: One slot before ID lookup activation, a provider has no legacy ID index.
+    params:
+      - name: signatures
+        value:
+          - "4uraXoDkaQhRLa1gy113n9hL7ci66LXE2sLnw7nBJiFRixHAw6gqwptcJLajs1ggN5yrSCN3afuuWtxQgrnKFFuN"
+          - "5b3abb191cdb9c25602761b4f3f4b9c021f8bfd6bb52167c87cb236ebe9e7233"
+          - "d5fbdabcd1c7d623af43ddc21cf404e3e3ea62459c2520de5448ae318e5dac9f"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 500001000 }
+        value:
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - null
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+  - name: at-activation
+    summary: At the activation slot, the same legacy transaction resolves by both keys.
+    params:
+      - name: signatures
+        value:
+          - "4uraXoDkaQhRLa1gy113n9hL7ci66LXE2sLnw7nBJiFRixHAw6gqwptcJLajs1ggN5yrSCN3afuuWtxQgrnKFFuN"
+          - "5b3abb191cdb9c25602761b4f3f4b9c021f8bfd6bb52167c87cb236ebe9e7233"
+          - "d5fbdabcd1c7d623af43ddc21cf404e3e3ea62459c2520de5448ae318e5dac9f"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 500001000 }
+        value:
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
   - name: search-history
     summary: Search finalized history after a status leaves the recent cache.
     params:
@@ -103,5 +183,5 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
 implementations:
-  agave: { status: full }
+  agave: { status: full, notes: "pinned revision covers transactions through v1" }
   superbank: { status: partial, notes: "commitment and minContextSlot are not supported; historical lookup is ClickHouse-backed; default context is finalized unless grpc-head-cache is enabled; empty input is rejected; malformed signatures yield null entries instead of InvalidParams" }

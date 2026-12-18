@@ -1,11 +1,11 @@
 name: signatureSubscribe
 status: standard
-summary: Subscribe to the status of a transaction signature.
+summary: Subscribe to the status of a transaction by its lookup key.
 params:
   - name: signature
     required: true
-    summary: Transaction signature to watch.
-    schema: { $ref: '#/components/schemas/Signature' }
+    summary: Base58 lookup key or hex transaction ID.
+    schema: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false
     summary: Commitment and received-notification options.
@@ -55,6 +55,6 @@ notification:
               - type: string
                 enum: [receivedSignature]
 implementations:
-  agave: { status: deprecated, notes: "Implements the full method contract. Agave WebSocket PubSub support is deprecated; use a dedicated WebSocket implementation." }
+  agave: { status: deprecated, notes: "The pinned revision covers transactions through v1. Agave WebSocket PubSub support is deprecated. Use a dedicated WebSocket implementation." }
   cloudbreak: { status: none }
   superbank: { status: none }
