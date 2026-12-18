@@ -1,18 +1,20 @@
 # getTransaction
 
-Returns a confirmed transaction and its status metadata, looked up by
-signature. The transaction body is `EncodedTransaction` in the form selected
-by `encoding`, and `meta` is the same `UiTransactionStatusMeta` that appears
-inside `getBlock`.
+Returns a confirmed transaction and its status metadata. Pass the
+[transaction lookup key](../../schemas/TransactionLookupKey.yaml) in `signature`.
+Use the first signature for legacy through v1 and the padded index key
+for v2. A client can pass the `signature` from `getSignaturesForAddress`
+unchanged. The transaction body retains its own signatures.
+
+The transaction body is `EncodedTransaction` in the form selected by
+`encoding`, and `meta` is the same `UiTransactionStatusMeta` as in `getBlock`.
 
 ## Not found is `null`, never an error
 
-A signature the node cannot find — never submitted, dropped before
-confirmation, or older than the node's history — produces a `null` result with
-no error object. The same is true for a transaction that exists but has not
-reached the requested commitment. Clients MUST NOT treat `null` as a protocol
-failure; it is the normal negative answer, and polling for a freshly submitted
-signature will see `null` until the transaction is confirmed.
+For a well-formed key, the node returns `null` if it cannot find the
+transaction or the transaction has yet to reach the requested commitment.
+This can happen before confirmation or after the transaction leaves the
+node's history. Clients MUST NOT treat `null` as a protocol failure.
 
 The one "no history" case that *is* an error is a node running without
 transaction history enabled at all: that fails every call with

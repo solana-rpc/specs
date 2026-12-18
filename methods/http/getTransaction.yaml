@@ -1,11 +1,11 @@
 name: getTransaction
 status: standard
-summary: Returns transaction details for a confirmed transaction signature.
+summary: Returns details for a confirmed transaction by lookup key.
 params:
   - name: signature
     required: true
-    summary: Transaction signature to look up.
-    schema: { $ref: '#/components/schemas/Signature' }
+    summary: First signature through v1 or padded index key for v2.
+    schema: { $ref: '#/components/schemas/TransactionLookupKey' }
   - name: config
     required: false
     summary: Configuration object, or a bare encoding string (deprecated).
@@ -144,6 +144,6 @@ examples:
                   data: ["", base64]
                   stackHeight: 2
 implementations:
-  agave: { status: partial, notes: "pinned revision ignores instructionDataEncoding" }
+  agave: { status: partial, notes: "pinned revision covers transactions through v1 and ignores instructionDataEncoding" }
   cloudbreak: { status: none }
   superbank: { status: partial, notes: "strict config-field rejection; extra non-standard slot param exists but is not part of this spec" }

@@ -1,14 +1,14 @@
 name: getSignatureStatuses
 status: standard
-summary: Returns the status of each supplied transaction signature.
+summary: Returns the status of each supplied transaction lookup key.
 params:
   - name: signatures
     required: true
-    summary: Transaction signatures to look up, in result order.
+    summary: Transaction lookup keys, in result order.
     schema:
       type: array
       maxItems: 256
-      items: { $ref: '#/components/schemas/Signature' }
+      items: { $ref: '#/components/schemas/TransactionLookupKey' }
   - name: config
     required: false
     summary: Configuration object.
@@ -22,7 +22,7 @@ params:
         minContextSlot: { $ref: '#/components/schemas/Slot' }
 result:
   name: signatureStatuses
-  summary: A status or null for every requested signature, in an RpcResponse envelope.
+  summary: A status or null for every requested key, in an RpcResponse envelope.
   schema:
     type: object
     required: [context, value]
@@ -61,7 +61,7 @@ result:
                         Err: { $ref: '#/components/schemas/TransactionError' }
                 confirmationStatus: { $ref: '#/components/schemas/ConfirmationStatus' }
             - type: 'null'
-              description: The node has no status for this signature at the requested search scope.
+              description: The node has no status for this key at the requested search scope.
 errors:
   - $ref: '#/components/errors/TransactionHistoryNotAvailable'
   - $ref: '#/components/errors/MinContextSlotNotReached'
@@ -103,5 +103,5 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
 implementations:
-  agave: { status: full }
+  agave: { status: full, notes: "pinned revision covers transactions through v1" }
   superbank: { status: partial, notes: "commitment and minContextSlot are not supported; historical lookup is ClickHouse-backed; default context is finalized unless grpc-head-cache is enabled; empty input is rejected; malformed signatures yield null entries instead of InvalidParams" }

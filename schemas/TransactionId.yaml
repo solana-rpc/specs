@@ -1,0 +1,9 @@
+title: TransactionId
+description: >-
+  The 32-byte [transaction ID](https://github.com/solana-foundation/SRFCs/discussions/19)
+  in digest order as 64 lowercase hexadecimal characters without a prefix.
+  For all versions, compute unkeyed BLAKE3 over the ASCII bytes of
+  "solana-tx-message-v1" followed immediately by the exact serialized
+  message, including any version byte and excluding signatures.
+type: string
+pattern: '^[0-9a-f]{64}$'

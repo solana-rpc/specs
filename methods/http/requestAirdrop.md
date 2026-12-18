@@ -1,10 +1,15 @@
 # requestAirdrop
 
-Requests a transfer from the RPC node configured faucet and returns its submitted transaction signature.
+Requests a transfer from the node's faucet and returns the submitted
+transaction's [transaction lookup key](../../schemas/TransactionLookupKey.yaml).
 
 ## Semantics
 
-The RPC node must have a faucet configured; otherwise Agave returns JSON-RPC InvalidRequest. The optional recentBlockhash is verified when supplied. If omitted, Agave selects the confirmed bank last blockhash. The returned signature only acknowledges submission; clients must confirm it separately.
+Agave returns `InvalidRequest` if the RPC node has no faucet. It verifies
+`recentBlockhash` when supplied and otherwise selects the confirmed bank's
+last blockhash.
+
+The result acknowledges submission. Use the returned key with `getSignatureStatuses` to check confirmation.
 
 ## Implementation notes
 

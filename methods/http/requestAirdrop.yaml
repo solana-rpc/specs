@@ -20,8 +20,8 @@ params:
         commitment: { $ref: '#/components/schemas/Commitment' }
 result:
   name: signature
-  summary: Base-58 signature of the submitted faucet transaction.
-  schema: { $ref: '#/components/schemas/Signature' }
+  summary: Transaction lookup key for the submitted faucet transaction.
+  schema: { $ref: '#/components/schemas/TransactionLookupKey' }
 errors:
   - $ref: '#/components/errors/InvalidParams'
 examples:
@@ -36,6 +36,6 @@ examples:
       name: signature
       value: "5j7sZ3h5xKk9NqYyVVEaVFWuXGKRyuiz5ZvM8QW5goFJ5Yzx6N9fP5qDqDtwaENmJ3wYJ8Bwdz3KznipwHtQpJQm"
 implementations:
-  agave: { status: full }
+  agave: { status: full, notes: "pinned revision covers transactions through v1" }
   cloudbreak: { status: none }
   superbank: { status: none }

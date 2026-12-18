@@ -16,9 +16,9 @@ properties:
     type: array
     items: { $ref: '#/components/schemas/EncodedTransactionWithStatusMeta' }
   signatures:
-    description: Present when transactionDetails is `signatures`.
+    description: One lookup key per transaction when transactionDetails is `signatures`.
     type: array
-    items: { $ref: '#/components/schemas/Signature' }
+    items: { $ref: '#/components/schemas/TransactionLookupKey' }
   rewards:
     description: "Present unless the request set `rewards: false`."
     type: array

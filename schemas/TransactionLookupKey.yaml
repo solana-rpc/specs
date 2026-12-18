@@ -1,0 +1,10 @@
+title: TransactionLookupKey
+description: >-
+  Base58 encoding of exactly 64 bytes. Use the first signature for legacy,
+  v0 and v1. For v2, append 32 bytes of 0xff to the 32 raw TransactionId
+  bytes before encoding. Servers MUST decode inputs as base58 and reject
+  invalid encodings or decoded lengths with InvalidParams. Only extract an
+  ID if all 32 trailing bytes equal 0xff. Never use a key as proof of
+  authorization.
+type: string
+pattern: '^[1-9A-HJ-NP-Za-km-z]{64,88}$'
