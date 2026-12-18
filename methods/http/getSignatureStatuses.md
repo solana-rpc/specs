@@ -25,7 +25,10 @@ cache. A v2 index key MUST resolve while the status is available there,
 including for durable nonce transactions.
 
 Set `searchTransactionHistory: true` to also search finalized transaction
-history. Nodes without transaction history return
+history. For legacy, v0 and v1, only the first signature is guaranteed
+to find an available status, regardless of when the transaction landed.
+A node can return `null` for the corresponding ID even when historical
+search is enabled. Nodes without transaction history return
 `TransactionHistoryNotAvailable` (-32011) for a historical search.
 
 ## Implementation notes

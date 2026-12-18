@@ -54,6 +54,20 @@ it('keeps both Edgenet inputs in the status response while returning only base58
   expect(output(id)).toBe(false)
 })
 
+it('can serve a mixed block without indexing the legacy message hash', () => {
+  const example = method('getSignatureStatuses').examples.find((e: { name: string }) => e.name === 'mixed-history')
+  const [signature, legacyId, v2Id] = example.params[0].value
+  expect(signature).toBe(legacy)
+  expect(legacyId).toBe('5b3abb191cdb9c25602761b4f3f4b9c021f8bfd6bb52167c87cb236ebe9e7233')
+  expectIndexKey(v2Id, v2)
+  expect(example.params[1].value.searchTransactionHistory).toBe(true)
+  const slot = block.params[0].value
+  const [bySignature, byLegacyId, byV2Id] = example.result.value.value
+  expect(bySignature.slot).toBe(slot)
+  expect(byLegacyId).toBeNull()
+  expect(byV2Id.slot).toBe(slot)
+})
+
 it('accepts mixed block keys in status requests and history cursors', () => {
   const statuses = compileWithComponents(method('getSignatureStatuses').params[0].schema, schemas)
   const cursors = compileWithComponents(method('getSignaturesForAddress').params[1].schema, schemas)

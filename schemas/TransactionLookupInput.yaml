@@ -1,10 +1,10 @@
 title: TransactionLookupInput
 description: >-
   Use the base58 lookup key when the string decodes to exactly 64 bytes.
-  Otherwise accept a v2 transaction ID as 64 lowercase hex characters and
-  look up its padded index key. Servers may also accept uppercase hex.
-  Reject other inputs with InvalidParams. These forms overlap, so decode
-  before deciding which key to look up.
+  Otherwise accept a transaction ID as 64 lowercase hex characters.
+  Servers may also accept uppercase hex. Reject other inputs with
+  InvalidParams. For v2, the ID and padded key refer to the same transaction.
+  For legacy through v1, only lookup by first signature is required.
 anyOf:
   - $ref: '#/components/schemas/TransactionLookupKey'
   - $ref: '#/components/schemas/TransactionId'

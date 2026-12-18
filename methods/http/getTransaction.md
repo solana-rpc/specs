@@ -2,10 +2,14 @@
 
 Returns a confirmed transaction and its status metadata. The
 [`signature` parameter](../../schemas/TransactionLookupInput.yaml)
-accepts the first signature through v1. For v2 it accepts either the
-padded base58 index key or the hex transaction ID. Clients can pass
-`signature` from `getSignaturesForAddress` unchanged. Both forms return
-the same transaction with its original signatures.
+accepts the `signature` from `getSignaturesForAddress` unchanged.
+For v2, the padded base58 index key and the hex transaction ID
+return the same transaction with its original signatures.
+
+Use the first signature for legacy, v0 and v1 transactions, including
+those that land after v2 activation. Providers may also index these
+transactions by ID. A provider without that index can return `null`
+for the ID even when it can return the transaction by signature.
 
 The transaction body is `EncodedTransaction` in the form selected by
 `encoding`, and `meta` is the same `UiTransactionStatusMeta` as in `getBlock`.

@@ -14,8 +14,8 @@ reference-implementations: [https://github.com/anza-xyz/agave-block-production/p
 Keep the base58 strings that clients already pass between RPC methods.
 For legacy, v0 and v1 transactions, keep using the first signature.
 For v2, return the base58 encoding of the transaction ID followed by 32
-bytes of `0xff`. Accept that key or the hex ID on lookup. New APIs
-should use the unpadded ID directly.
+bytes of `0xff`. Accept that key or the hex ID on lookup. Providers can
+serve every version with one lookup key per transaction.
 
 ## Motivation
 
@@ -59,25 +59,36 @@ Only recover a v2 ID from a lookup key after checking that **all 32
 trailing bytes** equal `0xff`. The first 32 bytes then hold the ID.
 Finding the ID for an older transaction requires its message or an index.
 
-### Lookups
+### Lookup scope
 
-Servers MUST accept the returned key unchanged for `getTransaction`,
+The transaction version determines which lookups a server MUST support.
+The same rules apply to transactions before and after v2 activation,
+within each method's commitment, retention and version limits.
+
+- For **legacy, v0 and v1**, servers MUST support lookup by first
+  signature and MAY also support lookup by ID.
+- For **v2**, servers MUST support lookup by ID. The hex ID and the
+  padded base58 key MUST resolve to the same transaction in recent
+  and archived history, subject to the decoding rule below.
+
+Servers MUST accept the returned lookup key unchanged for `getTransaction`,
 `getSignatureStatuses`, both `getSignaturesForAddress` cursors and
-`signatureSubscribe`. For v2, these [inputs](../schemas/TransactionLookupInput.yaml)
-also accept the hex ID. Both forms resolve to the same key in recent
-and archived history.
+`signatureSubscribe`. This includes keys from `logsNotification`.
+The rules require no secondary ID index or backfill for legacy through v1.
+
+### Decoding [lookup inputs](../schemas/TransactionLookupInput.yaml)
 
 1. If the input decodes as base58 to exactly 64 bytes, use those bytes.
-2. Otherwise, if it is a 64-character lowercase hex ID, decode the ID and
-   append 32 bytes of `0xff`. Servers MAY also accept uppercase hex.
+2. Otherwise, if it is a 64-character lowercase hex ID, decode the ID.
+   A server using 64-byte keys can append 32 bytes of `0xff` to find a
+   v2 transaction. Servers MAY also accept uppercase hex.
 3. Reject any other input with `InvalidParams` (-32602).
 
 The order preserves existing keys. For example, 64 consecutive `1`
 characters decode to 64 zero bytes in base58 and 32 bytes of `0x11` in
 hex. To look up that v2 ID, send its padded base58 key. An unknown key
 keeps the method's usual result. Servers MUST NOT retry an unknown key
-under a different encoding. Commitment, retention and transaction version
-limits still apply.
+under a different encoding.
 
 ### Example
 
@@ -89,7 +100,11 @@ TransactionLookupKey  5H8wPRzMihJgA75nrxRTgQrSXLYvRQF2uKCTAaF3rqSCLHyhULyskN3PQ2
 ```
 
 The `mixedVersions` example in [getBlock](../methods/http/getBlock.yaml)
-shows this key next to a legacy signature.
+shows this key next to a legacy signature. The
+[`mixed-history` example](../methods/http/getSignatureStatuses.yaml)
+looks up both transactions from that block. On a server with one key per
+transaction, the legacy signature and v2 ID return statuses. The legacy
+ID returns `null` even with `searchTransactionHistory` enabled.
 
 ## Return-type impact
 
@@ -104,21 +119,25 @@ bodies is a separate change.
 
 An older client can pass a v2 key through an existing 64-byte field.
 A client that verifies every returned key as a signature or cannot decode
-v2 transaction bodies still needs an update. Providers can continue to
-serve older transactions by first signature without backfilling IDs.
+v2 transaction bodies still needs an update.
 
 The [pending sendTransaction spec](https://github.com/solana-rpc/specs/pull/67)
 should return the same lookup key so callers can pass it straight to
 `getSignatureStatuses`. Submission alone does not establish confirmation.
 The proposed [blockSubscribe](https://github.com/solana-rpc/specs/pull/54)
-already shares the block schema. The same lookup key would work for
-[transaction history](https://github.com/solana-rpc/specs/pull/14)
-and [subscription filters](https://github.com/solana-rpc/specs/pull/110)
-that identify individual transactions.
+already shares the block schema.
 
-New methods should accept and return `TransactionId` directly for every
-version. This proposal leaves method names and the retirement schedule
-for existing APIs open.
+### Future methods
+
+A `transactionId` identifies a message across providers. Clients can
+rely on lookup by that field alone only for v2. A future
+`transactionDetails: "ids"` response intended for lookups should also
+include the first signature for legacy, v0 and v1 transactions.
+
+Future [address history](https://github.com/solana-rpc/specs/pull/14)
+and [subscription](https://github.com/solana-rpc/specs/pull/110) filters
+should use a separate `transactionId` field for IDs and keep `signature`
+for signatures. This proposal adds no new fields or methods.
 
 ## Reference implementation
 

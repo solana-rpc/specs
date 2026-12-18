@@ -109,6 +109,32 @@ examples:
             err: null
             status: { Ok: null }
             confirmationStatus: finalized
+  - name: mixed-history
+    summary: A node indexes the legacy transaction by first signature and the v2 transaction by ID.
+    params:
+      - name: signatures
+        value:
+          - "4uraXoDkaQhRLa1gy113n9hL7ci66LXE2sLnw7nBJiFRixHAw6gqwptcJLajs1ggN5yrSCN3afuuWtxQgrnKFFuN"
+          - "5b3abb191cdb9c25602761b4f3f4b9c021f8bfd6bb52167c87cb236ebe9e7233"
+          - "d5fbdabcd1c7d623af43ddc21cf404e3e3ea62459c2520de5448ae318e5dac9f"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 500001000 }
+        value:
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - null
+          - slot: 500000001
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
   - name: search-history
     summary: Search finalized history after a status leaves the recent cache.
     params:
