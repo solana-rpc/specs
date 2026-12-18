@@ -8,6 +8,7 @@ const method = (name: string) => methods.find(m => m.name === name)!.yaml
 const block = method('getBlock').examples.find((e: { name: string }) => e.name === 'mixedVersions')
 const [legacy, v2] = block.result.value.signatures
 const txid = 'd5fbdabcd1c7d623af43ddc21cf404e3e3ea62459c2520de5448ae318e5dac9f'
+const input = { $ref: '#/components/schemas/TransactionLookupInput' }
 const lookup = { $ref: '#/components/schemas/TransactionLookupKey' }
 
 it('keeps transaction lookup keys separate from signatures on the transaction', () => {
@@ -16,12 +17,12 @@ it('keeps transaction lookup keys separate from signatures on the transaction', 
   const logs = method('logsSubscribe').notification.schema.properties.result.properties.value
   expect(schemas.UiConfirmedBlock.properties.signatures.items).toEqual(lookup)
   expect(history.result.schema.items.properties.signature).toEqual(lookup)
-  expect(cursors.before.allOf).toContainEqual(lookup)
-  expect(cursors.until.allOf).toContainEqual(lookup)
-  expect(method('getTransaction').params[0].schema).toEqual(lookup)
-  expect(method('getSignatureStatuses').params[0].schema.items).toEqual(lookup)
+  expect(cursors.before.allOf).toContainEqual(input)
+  expect(cursors.until.allOf).toContainEqual(input)
+  expect(method('getTransaction').params[0].schema).toEqual(input)
+  expect(method('getSignatureStatuses').params[0].schema.items).toEqual(input)
   expect(method('requestAirdrop').result.schema).toEqual(lookup)
-  expect(method('signatureSubscribe').params[0].schema).toEqual(lookup)
+  expect(method('signatureSubscribe').params[0].schema).toEqual(input)
   expect(logs.properties.signature).toEqual(lookup)
 
   for (const body of [schemas.UiTransaction, schemas.UiAccountsList]) {
@@ -29,12 +30,28 @@ it('keeps transaction lookup keys separate from signatures on the transaction', 
   }
 })
 
-it('encodes the v2 vector as the raw ID followed by 32 bytes of 0xff', () => {
+function expectIndexKey(id: string, key: string) {
   const alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
-  expect(v2).not.toMatch(/^1/)
+  expect(key).not.toMatch(/^1/)
   let value = 0n
-  for (const c of v2) value = value * 58n + BigInt(alphabet.indexOf(c))
-  expect(value.toString(16)).toBe(txid + 'ff'.repeat(32))
+  for (const c of key) value = value * 58n + BigInt(alphabet.indexOf(c))
+  expect(value.toString(16)).toBe(id + 'ff'.repeat(32))
+}
+
+it('encodes the v2 vector as the raw ID followed by 32 bytes of 0xff', () => {
+  expectIndexKey(txid, v2)
+})
+
+it('keeps both Edgenet inputs in the status response while returning only base58 keys', () => {
+  const example = method('getSignatureStatuses').examples.find((e: { name: string }) => e.name === 'v2-aliases')
+  const [id, key] = example.params[0].value
+  expectIndexKey(id, key)
+  const statuses = example.result.value.value
+  expect(statuses).toHaveLength(2)
+  expect(statuses[0]).toEqual(statuses[1])
+  const output = compileWithComponents(schemas.TransactionLookupKey, schemas)
+  expect(output(key)).toBe(true)
+  expect(output(id)).toBe(false)
 })
 
 it('accepts mixed block keys in status requests and history cursors', () => {
@@ -42,8 +59,15 @@ it('accepts mixed block keys in status requests and history cursors', () => {
   const cursors = compileWithComponents(method('getSignaturesForAddress').params[1].schema, schemas)
   expect(statuses([legacy, v2, legacy])).toBe(true)
   expect(cursors({ before: v2, until: legacy })).toBe(true)
-  expect(statuses([legacy, txid])).toBe(false)
+  expect(statuses([legacy, txid, v2])).toBe(true)
+  expect(cursors({ before: txid, until: v2 })).toBe(true)
+  expect(statuses([legacy, '0'.repeat(63)])).toBe(false)
   expect(cursors({ before: '1'.repeat(89) })).toBe(false)
+})
+
+it('accepts the existing all-zero base58 key even though it also matches hex syntax', () => {
+  const validate = compileWithComponents(schemas.TransactionLookupInput, schemas)
+  expect(validate('1'.repeat(64))).toBe(true)
 })
 
 it('uses unprefixed lowercase hex for a direct transaction ID', () => {

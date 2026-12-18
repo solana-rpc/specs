@@ -26,9 +26,10 @@ page and pass it as `before` on the next call. A short page — fewer than
 not necessarily that the account has no older history: it may simply be beyond
 this node's retention.
 
-Both cursors accept either kind of key, including when a page spans
-transaction versions or storage backends. Each transaction appears once
-even if the node indexes it under multiple identifiers. A `before` or
+Both [cursors](../../schemas/TransactionLookupInput.yaml) accept a base58
+key or a v2 hex ID. For a given v2 transaction, either form selects the
+same position, including across storage backends. Each transaction appears
+once and its `signature` field always uses base58. A `before` or
 `until` key the node cannot find yields `FilterTransactionNotFound` (-32020),
 message `Transaction {signature} not found`. This makes cursors from a
 different node, or from a range this node has pruned, a hard error rather than

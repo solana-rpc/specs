@@ -7,10 +7,12 @@ The pinned [Agave request handler](https://github.com/anza-xyz/agave/blob/6dd9d3
 
 ## Semantics
 
-- `signatures` accepts up to 256 [transaction lookup keys](../../schemas/TransactionLookupKey.yaml).
-  A request can mix first signatures through v1 and padded index keys
-  for v2. An empty array returns an empty result array.
-- The response always has the same number of entries as `signatures`. Duplicate keys produce duplicate result entries.
+- `signatures` accepts up to 256 [identifiers](../../schemas/TransactionLookupInput.yaml).
+  A request can mix first signatures through v1, padded v2 index keys and
+  v2 hex IDs. An empty array returns an empty result array.
+- The response has one entry per input, including duplicates. Supplying
+  both forms of a v2 identifier returns the same status in both positions.
+  A malformed identifier fails the whole request with `InvalidParams` (-32602).
 - A non-null entry reports the transaction's slot, execution result, and commitment state. `confirmations` is `null` when the status is finalized; otherwise it is the number of confirmations observed by the node.
 - `status` duplicates `err` in `Result` form: `{ "Ok": null }` on success or `{ "Err": <TransactionError> }` on failure.
 - `commitment` selects the bank used for the recent-status lookup and the response context. It defaults to `processed`.

@@ -4,11 +4,11 @@ summary: Returns the status of each supplied transaction lookup key.
 params:
   - name: signatures
     required: true
-    summary: Transaction lookup keys, in result order.
+    summary: Base58 lookup keys and v2 hex IDs, in result order.
     schema:
       type: array
       maxItems: 256
-      items: { $ref: '#/components/schemas/TransactionLookupKey' }
+      items: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false
     summary: Configuration object.
@@ -85,6 +85,30 @@ examples:
             status: { Ok: null }
             confirmationStatus: finalized
           - null
+  - name: v2-aliases
+    summary: Two identifiers for one v2 transaction produce two status entries.
+    params:
+      - name: signatures
+        value:
+          - "5314abcffb0059a5beabc20479e727f499fae5fcacbf3e428e4bd3942d39e0ab"
+          - "2fLmqHC645YwKSskTFE1JVq3v95foBr5sa1LfFhCjHSW6TxLbbRs4C1qPakxcRUQAPCbxLt96fgeatq3NaiQs9Yz"
+      - name: config
+        value: { searchTransactionHistory: true }
+    result:
+      name: signatureStatuses
+      value:
+        context: { slot: 7000 }
+        value:
+          - slot: 6731
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
+          - slot: 6731
+            confirmations: null
+            err: null
+            status: { Ok: null }
+            confirmationStatus: finalized
   - name: search-history
     summary: Search finalized history after a status leaves the recent cache.
     params:

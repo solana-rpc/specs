@@ -13,8 +13,9 @@ reference-implementations: [https://github.com/anza-xyz/agave-block-production/p
 
 Keep the base58 strings that clients already pass between RPC methods.
 For legacy, v0 and v1 transactions, keep using the first signature.
-For v2, encode the transaction ID followed by 32 bytes of `0xff`.
-New APIs that take a transaction ID directly should use the unpadded ID.
+For v2, return the base58 encoding of the transaction ID followed by 32
+bytes of `0xff`. Accept that key or the hex ID on lookup. New APIs
+should use the unpadded ID directly.
 
 ## Motivation
 
@@ -35,8 +36,11 @@ defined in [sRFC discussion #19](https://github.com/solana-foundation/SRFCs/disc
 Its canonical text form is 64 lowercase hex characters in digest order,
 without a prefix. The ID exists for every transaction version.
 
-Servers MUST use a [TransactionLookupKey](../schemas/TransactionLookupKey.yaml)
-in the fields listed below. The transaction version determines the key,
+### Responses
+
+For a given transaction, servers MUST return the same base58
+[lookup key](../schemas/TransactionLookupKey.yaml) across methods, even
+when the request used hex. The transaction version determines the key
 regardless of the signer's algorithm.
 
 | Transaction version | Bytes to encode as one base58 string |
@@ -44,30 +48,36 @@ regardless of the signer's algorithm.
 | Legacy, v0, v1 | The first signature, unchanged |
 | v2 | The 32 raw ID bytes followed by 32 bytes of `0xff` (the index key) |
 
-The following fields use the same key for a given transaction. Clients
-can pass it directly from a result to a lookup or cursor, including when
-the transaction moves into long-term storage.
-
 | Method | Field |
 | --- | --- |
-| `getTransaction` | `signature` parameter |
-| `getSignatureStatuses` | Each entry in the `signatures` parameter |
-| `getSignaturesForAddress` | Each result's `signature` and the `before` and `until` cursors |
+| `getSignaturesForAddress` | Each result's `signature` |
 | `getBlock` | Top-level `signatures[]` when `transactionDetails` is `signatures` |
 | `requestAirdrop` | Result |
-| `signatureSubscribe` | `signature` parameter |
 | `logsSubscribe` | `params.result.value.signature` in each notification |
 
-Servers MUST decode lookup inputs as base58 and reject malformed strings
-or decoded lengths other than 64 bytes with `InvalidParams` (-32602).
-The field determines the encoding. For example, 64 consecutive `1`
-characters are syntactically valid in both encodings.
+Only recover a v2 ID from a lookup key after checking that **all 32
+trailing bytes** equal `0xff`. The first 32 bytes then hold the ID.
+Finding the ID for an older transaction requires its message or an index.
 
-To recover a v2 ID from a lookup key, check that **all 32 trailing bytes**
-equal `0xff` and take the first 32 bytes. Otherwise use the entire key for
-signature lookup. Finding the ID for an older transaction requires its
-message or an index. Each method keeps its existing behavior for unknown
-keys, commitment, retention and transaction version support.
+### Lookups
+
+Servers MUST accept the returned key unchanged for `getTransaction`,
+`getSignatureStatuses`, both `getSignaturesForAddress` cursors and
+`signatureSubscribe`. For v2, these [inputs](../schemas/TransactionLookupInput.yaml)
+also accept the hex ID. Both forms resolve to the same key in recent
+and archived history.
+
+1. If the input decodes as base58 to exactly 64 bytes, use those bytes.
+2. Otherwise, if it is a 64-character lowercase hex ID, decode the ID and
+   append 32 bytes of `0xff`. Servers MAY also accept uppercase hex.
+3. Reject any other input with `InvalidParams` (-32602).
+
+The order preserves existing keys. For example, 64 consecutive `1`
+characters decode to 64 zero bytes in base58 and 32 bytes of `0x11` in
+hex. To look up that v2 ID, send its padded base58 key. An unknown key
+keeps the method's usual result. Servers MUST NOT retry an unknown key
+under a different encoding. Commitment, retention and transaction version
+limits still apply.
 
 ### Example
 
@@ -123,8 +133,8 @@ the padded base58 key. Both inputs also worked for `getSignatureStatuses`
 and address history cursors. The first Ed25519 signature returned `null`
 in `getTransaction`.
 
-The prototype [accepts both inputs](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2206-L2213).
-Its outputs still differ. Edgenet returned the padded key in `getBlock`
+The prototype [tries hex first](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2206-L2213)
+where the two forms overlap. Its outputs also differ. Edgenet returned the padded key in `getBlock`
 with `transactionDetails: "signatures"` and the hex ID in
 `getSignaturesForAddress` for the same transaction. The
 [submission path](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2335)

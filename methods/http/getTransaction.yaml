@@ -4,8 +4,8 @@ summary: Returns details for a confirmed transaction by lookup key.
 params:
   - name: signature
     required: true
-    summary: First signature through v1 or padded index key for v2.
-    schema: { $ref: '#/components/schemas/TransactionLookupKey' }
+    summary: Base58 lookup key or hex transaction ID for v2.
+    schema: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false
     summary: Configuration object, or a bare encoding string (deprecated).

@@ -27,11 +27,11 @@ params:
             If omitted, start with the newest transaction at the requested
             commitment.
           allOf:
-            - $ref: '#/components/schemas/TransactionLookupKey'
+            - $ref: '#/components/schemas/TransactionLookupInput'
         until:
           description: Search until this lookup key, exclusive, if found before `limit` is reached.
           allOf:
-            - $ref: '#/components/schemas/TransactionLookupKey'
+            - $ref: '#/components/schemas/TransactionLookupInput'
 result:
   name: signatures
   summary: Matching transaction lookup keys, ordered newest first.

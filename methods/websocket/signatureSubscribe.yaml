@@ -4,8 +4,8 @@ summary: Subscribe to the status of a transaction by its lookup key.
 params:
   - name: signature
     required: true
-    summary: First signature through v1 or padded index key for v2.
-    schema: { $ref: '#/components/schemas/TransactionLookupKey' }
+    summary: Base58 lookup key or hex transaction ID for v2.
+    schema: { $ref: '#/components/schemas/TransactionLookupInput' }
   - name: config
     required: false
     summary: Commitment and received-notification options.

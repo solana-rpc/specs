@@ -1,10 +1,11 @@
 # getTransaction
 
-Returns a confirmed transaction and its status metadata. Pass the
-[transaction lookup key](../../schemas/TransactionLookupKey.yaml) in `signature`.
-Use the first signature for legacy through v1 and the padded index key
-for v2. A client can pass the `signature` from `getSignaturesForAddress`
-unchanged. The transaction body retains its own signatures.
+Returns a confirmed transaction and its status metadata. The
+[`signature` parameter](../../schemas/TransactionLookupInput.yaml)
+accepts the first signature through v1. For v2 it accepts either the
+padded base58 index key or the hex transaction ID. Clients can pass
+`signature` from `getSignaturesForAddress` unchanged. Both forms return
+the same transaction with its original signatures.
 
 The transaction body is `EncodedTransaction` in the form selected by
 `encoding`, and `meta` is the same `UiTransactionStatusMeta` as in `getBlock`.
