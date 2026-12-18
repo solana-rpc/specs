@@ -116,7 +116,20 @@ The [SDK](https://github.com/blueshift-gg/solana-sdk/blob/68650ae75301f169e06069
 constructs and reads the index key. The Agave prototype
 [selects it by version](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/transaction-status/src/lib.rs#L446-L453)
 and [encodes it in base58 for signatures-only blocks](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/transaction-status/src/lib.rs#L354-L361).
-The prototype still [returns hex on submission](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2335).
+
+For the [v2 transaction at Edgenet slot 6731](https://github.com/solana-foundation/SRFCs/discussions/19#discussioncomment-20513232),
+`getTransaction` returned identical transaction bytes for the hex ID and
+the padded base58 key. Both inputs also worked for `getSignatureStatuses`
+and address history cursors. The first Ed25519 signature returned `null`
+in `getTransaction`.
+
+The prototype [accepts both inputs](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2206-L2213).
+Its outputs still differ. Edgenet returned the padded key in `getBlock`
+with `transactionDetails: "signatures"` and the hex ID in
+`getSignaturesForAddress` for the same transaction. The
+[submission path](https://github.com/anza-xyz/agave-block-production/blob/4a6dd2f873daba301e5e67733742a0cde7295a42/rpc/src/rpc.rs#L2335)
+also returns hex. This proposal keeps the base58 form in all three places.
+
 The pinned Agave, Superbank and Richat revisions predate v2. Providers
 should test mixed-version pages and recent and historical lookups before
 advertising v2 support.
